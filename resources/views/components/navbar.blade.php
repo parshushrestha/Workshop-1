@@ -1,30 +1,58 @@
-<nav class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <a href="/" class="text-lg font-semibold text-slate-900 dark:text-white">
+<nav class="bg-slate-900 text-white">
+    <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <a href="/" class="text-xl font-bold tracking-tight text-white">
             Training Institute
         </a>
 
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-1">
             @guest
-                <a href="{{ route('register') }}" class="text-sm font-medium text-slate-700 hover:text-indigo-700 dark:text-slate-200 dark:hover:text-indigo-300">
+                <a
+                    href="{{ route('register') }}"
+                    @class([
+                        'rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10',
+                        'bg-white/15 text-white' => request()->routeIs('register'),
+                        'text-slate-200' => !request()->routeIs('register'),
+                    ])
+                >
                     Register
                 </a>
-                <a href="{{ route('login') }}" class="text-sm font-medium text-slate-700 hover:text-indigo-700 dark:text-slate-200 dark:hover:text-indigo-300">
+                <a
+                    href="{{ route('login') }}"
+                    @class([
+                        'rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10',
+                        'bg-white/15 text-white' => request()->routeIs('login'),
+                        'text-slate-200' => !request()->routeIs('login'),
+                    ])
+                >
                     Login
                 </a>
             @endguest
 
             @auth
-                <a href="{{ route('courses.index') }}" class="text-sm font-medium text-slate-700 hover:text-indigo-700 dark:text-slate-200 dark:hover:text-indigo-300">
+                <a
+                    href="{{ route('courses.index') }}"
+                    @class([
+                        'rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10',
+                        'bg-white/15 text-white' => request()->routeIs('courses.*'),
+                        'text-slate-200' => !request()->routeIs('courses.*'),
+                    ])
+                >
                     Courses
                 </a>
-                <a href="{{ route('students.index') }}" class="text-sm font-medium text-slate-700 hover:text-indigo-700 dark:text-slate-200 dark:hover:text-indigo-300">
+                <a
+                    href="{{ route('students.index') }}"
+                    @class([
+                        'rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10',
+                        'bg-white/15 text-white' => request()->routeIs('students.*'),
+                        'text-slate-200' => !request()->routeIs('students.*'),
+                    ])
+                >
                     Students
                 </a>
-                <span class="text-sm text-slate-500 dark:text-slate-400">{{ auth()->user()->name }}</span>
+                <span class="px-3 py-2 text-sm text-slate-300">{{ auth()->user()->name }}</span>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="rounded-md bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
+                    <button type="submit" class="rounded-md px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                         Logout
                     </button>
                 </form>

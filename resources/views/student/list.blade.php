@@ -3,64 +3,74 @@
 @section('title', 'Students')
 
 @section('content')
-    <h1>Students</h1>
+    <section class="grid min-w-0 gap-6">
+        <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Students</h1>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Search and manage the student records.</p>
+            </div>
+            <a href="{{ route('students.create') }}" class="inline-flex items-center justify-center rounded-md bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">
+                Add Student
+            </a>
+        </header>
 
-    <a href="{{ route('students.create') }}">Create Student</a>
+        <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <div class="mb-5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+                <label for="student-search" class="text-sm font-medium text-slate-700 dark:text-slate-200">Search Students</label>
+                <input
+                    type="search"
+                    id="student-search"
+                    placeholder="Search by name, email, or phone..."
+                    class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:ring-blue-900 sm:max-w-md"
+                >
+            </div>
 
-    <div class="mb-4 mt-4">
-        <label for="student-search" class="mb-1 block font-medium">Search Students</label>
-        <input
-            type="search"
-            id="student-search"
-            placeholder="Search by name, email, or phone..."
-            class="block w-full max-w-md rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            <div class="min-w-0 overflow-x-auto">
+                <table class="w-full min-w-[40rem] border-collapse text-left text-sm">
+                    <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                        <tr class="border-b border-slate-200 dark:border-slate-700">
+                            <th class="whitespace-nowrap px-4 py-3 font-semibold">ID</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-semibold">Name</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-semibold">Email</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-semibold">Phone</th>
+                            <th class="whitespace-nowrap px-4 py-3 font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="student-table-body" aria-live="polite" class="divide-y divide-slate-200 dark:divide-slate-700">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p id="student-status" role="status" aria-live="polite" class="text-sm text-slate-600 dark:text-slate-400"></p>
+
+        <div
+            id="student-pagination"
+            data-data-url="{{ route('students.data') }}"
+            class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end"
         >
-    </div>
+            <button
+                type="button"
+                id="student-previous"
+                disabled
+                class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+                Previous
+            </button>
 
-    <div class="overflow-x-auto">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+            <span id="student-page" class="text-center text-sm font-medium text-slate-600 dark:text-slate-300">Page 1 of 1</span>
 
-            <tbody id="student-table-body" aria-live="polite">
-            </tbody>
-        </table>
-    </div>
-
-    <p id="student-status" role="status" aria-live="polite" class="mt-3"></p>
-
-    <div
-        id="student-pagination"
-        data-data-url="{{ route('students.data') }}"
-        class="mt-4 flex items-center gap-3"
-    >
-        <button
-            type="button"
-            id="student-previous"
-            disabled
-            class="rounded border border-slate-300 px-3 py-2 disabled:opacity-50 dark:border-slate-700"
-        >
-            Previous
-        </button>
-
-        <span id="student-page">Page 1 of 1</span>
-
-        <button
-            type="button"
-            id="student-next"
-            disabled
-            class="rounded border border-slate-300 px-3 py-2 disabled:opacity-50 dark:border-slate-700"
-        >
-            Next
-        </button>
-    </div>
+            <button
+                type="button"
+                id="student-next"
+                disabled
+                class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+                Next
+            </button>
+        </div>
+    </section>
 
     <script>
         let currentStudentPage = 1;
@@ -86,18 +96,20 @@
 
         function renderStudents(data) {
             if (data.students.length === 0) {
-                return '<tr><td colspan="5">No students found.</td></tr>';
+                return '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400">No students found.</td></tr>';
             }
 
             return data.students.map(student => `
-                <tr>
-                    <td>${escapeHtml(student.id)}</td>
-                    <td>${escapeHtml(student.name)}</td>
-                    <td>${escapeHtml(student.email)}</td>
-                    <td>${escapeHtml(student.phone)}</td>
-                    <td>
-                        <a href="/students/${encodeURIComponent(student.id)}">View</a>
-                        <a href="/students/${encodeURIComponent(student.id)}/edit">Edit</a>
+                <tr class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(student.id)}</td>
+                    <td class="whitespace-nowrap px-4 py-3 font-medium">${escapeHtml(student.name)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(student.email)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(student.phone)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <a href="/students/${encodeURIComponent(student.id)}" class="font-medium text-blue-700 hover:underline dark:text-blue-300">View</a>
+                            <a href="/students/${encodeURIComponent(student.id)}/edit" class="font-medium text-blue-700 hover:underline dark:text-blue-300">Edit</a>
+                        </div>
                     </td>
                 </tr>
             `).join('');
@@ -148,7 +160,7 @@
                 }
 
                 console.error('Student request failed.', error);
-                studentTableBody.innerHTML = '<tr><td colspan="5" role="alert">Unable to load students. Please try again.</td></tr>';
+                studentTableBody.innerHTML = '<tr><td colspan="5" role="alert" class="px-4 py-8 text-center text-red-600 dark:text-red-400">Unable to load students. Please try again.</td></tr>';
                 studentStatus.textContent = '';
             }
         }
