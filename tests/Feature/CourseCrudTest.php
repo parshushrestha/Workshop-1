@@ -1,0 +1,116 @@
+<?php
+
+use App\Models\Course;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+test('creates a course and stores its validated details', function () {
+    $response = $this->post('/courses', [
+        'name' => 'Web Development',
+        'description' => 'Build websites using modern web technologies.',
+        'duration' => 12,
+        'fee' => '125.50',
+        'difficulty' => 'Medium',
+        'is_active' => '1',
+    ]);
+
+    $response->assertRedirect(route('courses.index'));
+    $response->assertSessionHas('success', 'Course Web Development created successfully!');
+    $this->assertDatabaseHas('courses', [
+        'name' => 'Web Development',
+        'description' => 'Build websites using modern web technologies.',
+        'duration' => 12,
+        'fee' => '125.50',
+        'difficulty' => 'Medium',
+        'is_active' => true,
+    ]);
+});
+
+test('lists the available courses', function () {
+    $course = Course::factory()->create([
+        'name' => 'Database Fundamentals',
+    ]);
+
+    $this->get(route('courses.index'))
+        ->assertSee($course->name)
+        ->assertSee('Create Course');
+});
+
+test('renders the course creation form', function () {
+    $this->get(route('courses.create'))
+        ->assertSee('Create Course')
+        ->assertSee('Difficulty')
+        ->assertSee('Active');
+});
+
+test('shows an individual course', function () {
+    $course = Course::factory()->create([
+        'name' => 'Network Essentials',
+        'description' => 'An introduction to computer networking.',
+    ]);
+
+    $this->get(route('courses.show', $course->id))
+        ->assertSee($course->name)
+        ->assertSee($course->description);
+});
+
+test('renders the course edit form with existing values', function () {
+    $course = Course::factory()->create([
+        'name' => 'Existing Course',
+        'difficulty' => 'Hard',
+    ]);
+
+    $this->get(route('courses.edit', $course->id))
+        ->assertSee('Existing Course')
+        ->assertSee('Hard');
+});
+
+test('updates a course including its active status', function () {
+    $course = Course::factory()->create([
+        'name' => 'Old Course Name',
+        'is_active' => true,
+    ]);
+
+    $response = $this->put(route('courses.update', $course->id), [
+        'name' => 'Updated Course Name',
+        'description' => 'Updated course description.',
+        'duration' => 8,
+        'fee' => '250.00',
+        'difficulty' => 'Hard',
+        'is_active' => false,
+    ]);
+
+    $response->assertRedirect(route('courses.show', $course->id));
+    $this->assertDatabaseHas('courses', [
+        'id' => $course->id,
+        'name' => 'Updated Course Name',
+        'duration' => 8,
+        'fee' => '250.00',
+        'difficulty' => 'Hard',
+        'is_active' => false,
+    ]);
+});
+
+test('rejects invalid duration fee and difficulty values', function () {
+    $response = $this->post('/courses', [
+        'name' => 'Invalid Course',
+        'description' => 'Invalid values should not be stored.',
+        'duration' => 0,
+        'fee' => '10.999',
+        'difficulty' => 'Expert',
+        'is_active' => '1',
+    ]);
+
+    $response->assertSessionHasErrors(['duration', 'fee', 'difficulty']);
+    $this->assertDatabaseCount('courses', 0);
+});
+
+test('deletes a course', function () {
+    $course = Course::factory()->create();
+
+    $response = $this->delete(route('courses.destroy', $course->id));
+
+    $response->assertRedirect(route('courses.index'));
+    $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+});
