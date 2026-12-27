@@ -2,8 +2,10 @@
 
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -32,17 +34,64 @@ test('creates a student and stores the submitted details', function () {
         ->toBe('2002-04-15');
 });
 
-test('lists students', function () {
-    $student = Student::create([
-        'name' => 'Nima Rai',
-        'email' => 'nima@example.com',
-        'phone' => '5557654321',
-    ]);
+test('renders the student page without querying student records', function () {
+    $studentQueryExecuted = false;
+
+    DB::listen(function (QueryExecuted $query) use (&$studentQueryExecuted): void {
+        if (str_contains(strtolower($query->sql), 'students')) {
+            $studentQueryExecuted = true;
+        }
+    });
 
     $this->get(route('students.index'))
-        ->assertSee($student->name)
-        ->assertSee($student->email)
-        ->assertSee(route('courses.index'));
+        ->assertSee('student-table-body')
+        ->assertSee('student-search')
+        ->assertSee(route('students.data'))
+        ->assertDontSee('Nima Rai');
+
+    expect($studentQueryExecuted)->toBeFalse();
+});
+
+test('searches and paginates students through the data endpoint', function () {
+    for ($index = 1; $index <= 12; $index++) {
+        Student::create([
+            'name' => 'Student '.$index,
+            'email' => 'student'.$index.'@example.com',
+            'phone' => '555000'.str_pad((string) $index, 4, '0', STR_PAD_LEFT),
+        ]);
+    }
+
+    $this->getJson(route('students.data', ['page' => 2]))
+        ->assertOk()
+        ->assertJsonCount(2, 'students')
+        ->assertJsonPath('students.0.name', 'Student 11')
+        ->assertJsonPath('current_page', 2)
+        ->assertJsonPath('last_page', 2);
+
+    $this->getJson(route('students.data', [
+        'search' => 'student12@example.com',
+        'page' => 1,
+    ]))
+        ->assertOk()
+        ->assertJsonCount(1, 'students')
+        ->assertJsonPath('students.0.name', 'Student 12')
+        ->assertJsonPath('last_page', 1);
+});
+
+test('returns a single empty page when a student search has no matches', function () {
+    $this->getJson(route('students.data', ['search' => 'not-found']))
+        ->assertOk()
+        ->assertExactJson([
+            'students' => [],
+            'current_page' => 1,
+            'last_page' => 1,
+        ]);
+});
+
+test('student data rejects invalid page values', function () {
+    $this->getJson(route('students.data', ['page' => 0]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('page');
 });
 
 test('shows an individual student', function () {

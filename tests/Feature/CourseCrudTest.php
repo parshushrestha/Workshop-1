@@ -45,6 +45,42 @@ test('lists the available courses', function () {
         ->assertSee(route('students.index'));
 });
 
+test('searches only the authenticated users courses by name', function () {
+    $matchingCourse = Course::factory()->for(auth()->user())->create([
+        'name' => 'Laravel Fundamentals',
+    ]);
+    Course::factory()->for(auth()->user())->create([
+        'name' => 'Database Fundamentals',
+    ]);
+    Course::factory()->create([
+        'name' => 'Laravel Administration',
+    ]);
+
+    $this->getJson(route('courses.search', ['search' => 'Laravel']))
+        ->assertOk()
+        ->assertJsonCount(1, 'courses')
+        ->assertJsonPath('courses.0.id', $matchingCourse->id)
+        ->assertJsonPath('courses.0.name', 'Laravel Fundamentals');
+});
+
+test('administrators can search courses owned by any user', function () {
+    $course = Course::factory()->create([
+        'name' => 'Laravel Administration',
+    ]);
+
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->getJson(route('courses.search', ['search' => 'Laravel']))
+        ->assertOk()
+        ->assertJsonCount(1, 'courses')
+        ->assertJsonPath('courses.0.id', $course->id);
+});
+
+test('course search rejects non-string search terms', function () {
+    $this->getJson(route('courses.search', ['search' => ['invalid']]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('search');
+});
+
 test('renders the course creation form', function () {
     $this->get(route('courses.create'))
         ->assertSee('Create Course')

@@ -142,7 +142,9 @@ test('all course and student operations require authentication', function () {
         route('courses.create'),
         route('courses.show', $course),
         route('courses.edit', $course),
+        route('courses.search'),
         route('students.index'),
+        route('students.data'),
         route('students.create'),
         route('students.show', $student),
         route('students.edit', $student),
@@ -306,8 +308,8 @@ test('students are shared between regular users', function () {
     ]);
 
     $this->actingAs($userB)
-        ->get(route('students.index'))
-        ->assertSee('Shared Student');
+        ->getJson(route('students.data'))
+        ->assertJsonPath('students.0.name', 'Shared Student');
     $this->get(route('students.show', $student))->assertOk();
     $this->get(route('students.edit', $student))->assertOk();
     $this->put(route('students.update', $student), [

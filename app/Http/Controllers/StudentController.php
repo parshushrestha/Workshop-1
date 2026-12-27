@@ -5,15 +5,53 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Student;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class StudentController extends Controller
 {
     public function index(): View
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        return view('student.list');
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
+        $search = trim($validated['search'] ?? '');
+        $perPage = 10;
+        $studentQuery = Student::query()->select(['id', 'name', 'email', 'phone']);
+
+        if ($search !== '') {
+            $studentQuery->where(function (Builder $query) use ($search): void {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhere('phone', 'like', '%'.$search.'%');
+            });
+        }
+
+        $totalStudents = $studentQuery->count();
+        $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+        $currentPage = min($request->integer('page', 1), $lastPage);
+        $students = $studentQuery
+            ->orderBy('id')
+            ->skip(($currentPage - 1) * $perPage)
+            ->take($perPage)
+            ->get()
+            ->map(fn (Student $student): array => $student->only(['id', 'name', 'email', 'phone']))
+            ->values();
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
         ]);
     }
 
