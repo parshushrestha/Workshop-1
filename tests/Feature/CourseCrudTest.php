@@ -34,7 +34,8 @@ test('lists the available courses', function () {
 
     $this->get(route('courses.index'))
         ->assertSee($course->name)
-        ->assertSee('Create Course');
+        ->assertSee('Create Course')
+        ->assertSee(route('students.index'));
 });
 
 test('renders the course creation form', function () {
@@ -53,6 +54,10 @@ test('shows an individual course', function () {
     $this->get(route('courses.show', $course->id))
         ->assertSee($course->name)
         ->assertSee($course->description);
+});
+
+test('returns not found for an unknown course', function () {
+    $this->get('/courses/999999')->assertNotFound();
 });
 
 test('renders the course edit form with existing values', function () {

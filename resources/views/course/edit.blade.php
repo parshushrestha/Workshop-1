@@ -1,26 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Edit Course</title>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Edit Course</h1>
+@section('title', 'Edit Course')
 
-@if($errors->any())
-    <div>
-        <h3>Please fix the following errors:</h3>
-        <ul>
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+@section('content')
+    <h1>Edit Course</h1>
 
-<form action="{{ route('courses.update', $course->id) }}" method="POST">
+    @include('partials.errors')
+
+<form action="{{ route('courses.update', $course) }}" method="POST">
     @csrf
     @method('PUT')
 
@@ -78,5 +65,4 @@
 
 <a href="{{ route('courses.index') }}">Back to Courses</a>
 
-</body>
-</html>
+@endsection

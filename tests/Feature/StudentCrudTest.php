@@ -2,6 +2,7 @@
 
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
@@ -21,8 +22,9 @@ test('creates a student and stores the submitted details', function () {
         'email' => 'asha@example.com',
         'phone' => '5551234567',
         'address' => 'Kathmandu',
-        'date_of_birth' => '2002-04-15',
     ]);
+    expect(Student::where('email', 'asha@example.com')->firstOrFail()->date_of_birth->toDateString())
+        ->toBe('2002-04-15');
 });
 
 test('lists students', function () {
@@ -34,7 +36,8 @@ test('lists students', function () {
 
     $this->get(route('students.index'))
         ->assertSee($student->name)
-        ->assertSee($student->email);
+        ->assertSee($student->email)
+        ->assertSee(route('courses.index'));
 });
 
 test('shows an individual student', function () {
@@ -46,7 +49,29 @@ test('shows an individual student', function () {
 
     $this->get('/students/'.$student->id)
         ->assertSee($student->name)
-        ->assertSee($student->email);
+        ->assertSee($student->email)
+        ->assertSee('Not available');
+});
+
+test('shows a formatted birth date and calculated age', function () {
+    $student = Student::create([
+        'name' => 'Asha Sharma',
+        'email' => 'asha@example.com',
+        'phone' => '5551234567',
+        'date_of_birth' => '2002-04-15',
+    ]);
+
+    $this->get(route('students.show', $student))
+        ->assertSee('15 Apr 2002')
+        ->assertSee('<strong>Age:</strong>', false)
+        ->assertSee((string) $student->age);
+
+    expect($student->fresh()->date_of_birth)
+        ->toBeInstanceOf(Carbon::class);
+});
+
+test('returns not found for an unknown student', function () {
+    $this->get('/students/999999')->assertNotFound();
 });
 
 test('updates a student without rejecting their unchanged email', function () {
@@ -71,8 +96,9 @@ test('updates a student without rejecting their unchanged email', function () {
         'email' => 'mina@example.com',
         'phone' => '5559988776',
         'address' => 'Pokhara',
-        'date_of_birth' => '2001-11-20',
     ]);
+    expect($student->fresh()->date_of_birth->toDateString())
+        ->toBe('2001-11-20');
 });
 
 test('rejects a student email already assigned to another student', function () {

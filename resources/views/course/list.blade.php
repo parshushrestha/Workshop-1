@@ -1,17 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Courses</title>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Courses</h1>
+@section('title', 'Courses')
 
-@if(session('success'))
-    <p>{{ session('success') }}</p>
-@endif
+@section('content')
+    <h1>Courses</h1>
 
 <a href="{{ route('courses.create') }}">Create Course</a>
 
@@ -32,14 +24,14 @@
             <tr>
                 <td>{{ $course->name }}</td>
                 <td>{{ $course->duration }}</td>
-                <td>{{ $course->fee }}</td>
+                <td>{{ number_format($course->fee, 2) }}</td>
                 <td>{{ $course->difficulty }}</td>
                 <td>{{ $course->is_active ? 'Active' : 'Inactive' }}</td>
                 <td>
-                    <a href="{{ route('courses.show', $course->id) }}">View</a>
-                    <a href="{{ route('courses.edit', $course->id) }}">Edit</a>
+                    <a href="{{ route('courses.show', $course) }}">View</a>
+                    <a href="{{ route('courses.edit', $course) }}">Edit</a>
 
-                    <form action="{{ route('courses.destroy', $course->id) }}" method="POST" style="display:inline">
+                    <form action="{{ route('courses.destroy', $course) }}" method="POST" style="display:inline">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Delete</button>
@@ -54,5 +46,4 @@
     </tbody>
 </table>
 
-</body>
-</html>
+@endsection
