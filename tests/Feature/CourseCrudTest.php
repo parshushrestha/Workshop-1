@@ -1,9 +1,14 @@
 <?php
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
 
 test('creates a course and stores its validated details', function () {
     $response = $this->post('/courses', [
@@ -18,6 +23,7 @@ test('creates a course and stores its validated details', function () {
     $response->assertRedirect(route('courses.index'));
     $response->assertSessionHas('success', 'Course Web Development created successfully!');
     $this->assertDatabaseHas('courses', [
+        'user_id' => auth()->id(),
         'name' => 'Web Development',
         'description' => 'Build websites using modern web technologies.',
         'duration' => 12,
@@ -29,6 +35,7 @@ test('creates a course and stores its validated details', function () {
 
 test('lists the available courses', function () {
     $course = Course::factory()->create([
+        'user_id' => auth()->id(),
         'name' => 'Database Fundamentals',
     ]);
 
@@ -47,6 +54,7 @@ test('renders the course creation form', function () {
 
 test('shows an individual course', function () {
     $course = Course::factory()->create([
+        'user_id' => auth()->id(),
         'name' => 'Network Essentials',
         'description' => 'An introduction to computer networking.',
     ]);
@@ -62,6 +70,7 @@ test('returns not found for an unknown course', function () {
 
 test('renders the course edit form with existing values', function () {
     $course = Course::factory()->create([
+        'user_id' => auth()->id(),
         'name' => 'Existing Course',
         'difficulty' => 'Hard',
     ]);
@@ -73,6 +82,7 @@ test('renders the course edit form with existing values', function () {
 
 test('updates a course including its active status', function () {
     $course = Course::factory()->create([
+        'user_id' => auth()->id(),
         'name' => 'Old Course Name',
         'is_active' => true,
     ]);
@@ -112,7 +122,9 @@ test('rejects invalid duration fee and difficulty values', function () {
 });
 
 test('deletes a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->create([
+        'user_id' => auth()->id(),
+    ]);
 
     $response = $this->delete(route('courses.destroy', $course->id));
 
